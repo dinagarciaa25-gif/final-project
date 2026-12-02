@@ -1,0 +1,33 @@
+---
+title: "Do New and Returning Online Shoppers Buy at Different Rates?"
+author: "Dina Alarcon"
+output: pdf_document
+---
+
+## Research Question
+
+I wanted to find out whether new and returning visitors made purchases at different rates and whether that gap was similar on weekdays and weekends. I expected returning visitors to have a higher purchase rate because they had visited the site before.
+
+## Dataset
+
+I used the Online Shoppers Purchasing Intention dataset from the [UCI Machine Learning Repository](https://archive.ics.uci.edu/dataset/468/online+shoppers+purchasing+intention+dataset). It contains 12,330 sessions and 18 variables. Each row represents one visit to an e-commerce website.
+
+I used `Revenue` to identify whether the visit ended in a purchase, `VisitorType` to identify new and returning visitors, and `Weekend` to distinguish weekend visits from weekday visits.
+
+## Methodology
+
+I excluded 85 sessions labeled `Other` because my question focuses on new and returning visitors. I grouped the remaining 12,245 sessions by visitor type and day type. For each of the four groups, I divided the number of purchases by the number of sessions and multiplied by 100.
+
+I used a grouped bar chart to compare purchase rates. The groups had different numbers of visits, so percentages let me compare how often a visit turned into a purchase.
+
+## Key Findings
+
+New visitors had a higher purchase rate on both weekdays and weekends. On weekdays, 26.09% of new-visitor sessions ended in a purchase, compared with 13.18% of returning-visitor sessions. On weekends, the rates were 21.92% for new visitors and 16.50% for returning visitors.
+
+The gap was about 13 percentage points on weekdays and 5 percentage points on weekends. Returning visitors still made more purchases overall because they accounted for many more sessions.
+
+## Limitations
+
+The results describe sessions from one e-commerce website. The analysis shows an association between visitor type and purchase rate. Factors such as promotions or how visitors reached the site could help explain the difference.
+
+For a follow-up, I would compare purchase rates within different traffic sources to see whether the pattern still holds.

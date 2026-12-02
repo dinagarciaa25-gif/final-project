@@ -1,0 +1,106 @@
+---
+title: "Do New and Returning Online Shoppers Buy at Different Rates?"
+subtitle: "DATA 100 Final Project"
+author: "Dina Alarcon"
+institute: "Santiago Canyon College"
+date: "December 2026"
+output:
+  xaringan::moon_reader:
+    css: [default, rladies, rladies-fonts]
+    lib_dir: libs
+    nature:
+      ratio: "16:9"
+      highlightStyle: github
+      highlightLines: true
+      countIncrementalSlides: false
+---
+
+```{r setup, include=FALSE}
+library(tidyverse)
+knitr::opts_chunk$set(echo = FALSE)
+
+shoppers <- read_csv("data/online_shoppers_intention.csv", show_col_types = FALSE)
+
+purchase_rates <- shoppers %>%
+  filter(VisitorType %in% c("New_Visitor", "Returning_Visitor")) %>%
+  mutate(
+    day_type = if_else(Weekend, "Weekend", "Weekday"),
+    visitor = if_else(VisitorType == "New_Visitor", "New visitor", "Returning visitor")
+  ) %>%
+  group_by(day_type, visitor) %>%
+  summarise(
+    sessions = n(),
+    purchases = sum(Revenue),
+    purchase_rate = purchases / sessions,
+    .groups = "drop"
+  )
+```
+
+# Research question
+
+.pull-left[
+**Did new and returning visitors buy at different rates on weekdays and weekends?**
+
+I expected returning visitors to buy at a higher rate because they had visited the site before.
+]
+
+.pull-right[
+![Online shopping](img/online%20shopping.jpg)
+]
+---
+
+# Data and method
+
+- **12,330 sessions** from the UCI Online Shoppers Purchasing Intention dataset
+- **12,245 sessions analyzed** after excluding 85 labeled `Other`
+- **Purchase rate** = sessions ending in a purchase ÷ total sessions in each group
+
+| Sessions analyzed  | Weekday | Weekend |
+|:------------------ |--------:|--------:|
+| New visitors       | 1,215   | 479     |
+| Returning visitors | 8,169   | 2,382   |
+---
+
+# New visitors bought at higher rates
+
+```{r purchase-rate-chart, fig.width=8, fig.height=4, fig.alt="Grouped bar chart showing higher purchase rates for new visitors on both weekdays and weekends. The gap is wider on weekdays."}
+ggplot(purchase_rates, aes(day_type, purchase_rate, fill = visitor)) +
+  geom_col(position = position_dodge(width = 0.9)) +
+  geom_text(
+    aes(label = scales::percent(purchase_rate, accuracy = 0.1)),
+    position = position_dodge(width = 0.9),
+    vjust = -0.4
+  ) +
+  scale_y_continuous(
+    labels = scales::label_percent(),
+    expand = expansion(mult = c(0, 0.15))
+  ) +
+  labs(x = NULL, y = "Purchase rate", fill = NULL) +
+  theme_minimal(base_size = 16) +
+  theme(legend.position = "bottom")
+```
+---
+
+# Returning visitors made more purchases overall
+
+```{r purchase-count-chart, fig.width=8, fig.height=3.6, fig.alt="Horizontal bar chart showing 422 purchases from new visitors and 1,470 from returning visitors."}
+purchase_rates %>%
+  group_by(visitor) %>%
+  summarise(total_purchases = sum(purchases), .groups = "drop") %>%
+  ggplot(aes(x = total_purchases, y = visitor, fill = visitor)) +
+  geom_col(width = 0.55, show.legend = FALSE) +
+  geom_text(aes(label = scales::comma(total_purchases)), hjust = -0.15) +
+  scale_x_continuous(
+    labels = scales::label_comma(),
+    expand = expansion(mult = c(0, 0.18))
+  ) +
+  labs(x = "Sessions ending in a purchase", y = NULL) +
+  theme_minimal(base_size = 16)
+```
+---
+
+# Takeaway and limitations
+
+- The gap was about **13 percentage points on weekdays** and **5 on weekends**.
+- Returning visitors accounted for more purchases overall because they had many more sessions.
+- The data come from one website. For a follow-up, I’d compare purchase rates within different traffic sources.
