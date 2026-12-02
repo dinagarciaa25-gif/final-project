@@ -1,7 +1,7 @@
 ---
-title: "Project proposal"
-author: "your name"
-output: github_document
+title: "Do New and Returning Online Shoppers Buy at Different Rates?"
+author: "Dina Alarcon"
+output: pdf_document
 ---
 
 ```{r load-packages, message = FALSE}
@@ -10,7 +10,51 @@ library(broom)
 ```
 
 ## 1. Introduction
+For my final project, I want to find out whether returning visitors are more likely than new visitors to make a purchase and whether that difference is similar on weekdays and weekends. I chose this question because an online store can get a lot of visits, but the percentage of visits that end in a purchase tells us how often those visits turn into sales.
+
+I’ll use the [Online Shoppers Purchasing Intention dataset](https://archive.ics.uci.edu/dataset/468/online+shoppers+purchasing+intention+dataset) from the UCI Machine Learning Repository. The data come from recorded activity on an e-commerce website. Each row represents one browsing session, and the dataset has 12,330 sessions and 18 variables. My main variables are `Revenue`, which indicates whether a session ended in a purchase, `VisitorType`, which identifies the visitor group, and `Weekend`, which indicates whether the visit happened on a weekend.
 
 ## 2. Data
+```{r data-preview, message=FALSE}
+shoppers <- readr::read_csv("../../data/online_shoppers_intention.csv")
+dplyr::glimpse(shoppers)
+```
 
 ## 3. Data analysis plan
+My response variable is whether the visit ended in a purchase (Revenue). My explanatory variables are visitor type (VisitorType) and whether the visit took place on a weekend (Weekend). I’ll compare new and returning visitors on weekdays and weekends. I’ll report how many sessions are in each group and how many sessions labeled Other were excluded from the comparison.
+
+```{r purchase-rates}
+purchase_rates <- shoppers %>%
+  filter(VisitorType %in% c("New_Visitor", "Returning_Visitor")) %>%
+  mutate(day_type = if_else(Weekend, "Weekend", "Weekday")) %>%
+  group_by(day_type, VisitorType) %>%
+  summarise(
+    sessions = n(),
+    purchases = sum(Revenue),
+    purchase_rate = round(100 * purchases / sessions, 2),
+    .groups = "drop"
+  )
+
+purchase_rates
+```
+
+```{r purchase-rate-chart, fig.alt="Grouped bar chart showing that new visitors had higher purchase rates on weekdays and weekends, with the largest gap on weekdays."}
+purchase_rates %>%
+  mutate(visitor = recode(
+    VisitorType,
+    New_Visitor = "New visitor",
+    Returning_Visitor = "Returning visitor"
+  )) %>%
+  ggplot(aes(x = day_type, y = purchase_rate, fill = visitor)) +
+  geom_col(position = "dodge") +
+  labs(
+    title = "Purchase rates by visitor type and day",
+    x = NULL,
+    y = "Sessions ending in a purchase (%)",
+    fill = "Visitor type"
+  ) +
+  theme_minimal()
+```
+
+In my preliminary analysis, new visitors had a higher purchase rate than returning visitors on both weekdays and weekends. The gap was about 13 percentage points on weekdays and about 5 percentage points on weekends. I excluded 85 sessions labeled Other because my question focuses on new and returning visitors.
+
